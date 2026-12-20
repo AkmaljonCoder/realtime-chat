@@ -1,0 +1,355 @@
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo__mark {
+  display: grid;
+  place-items: center;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: calc(var(--logo-size) * 0.3);
+  background: var(--logo-gradient);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.logo__name {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Avatar ---------- */
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  background: var(--avatar-color);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.avatar__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-elevated);
+}
+
+.avatar__status--online {
+  background: var(--online);
+}
+
+.avatar__status--offline {
+  background: var(--offline);
+}
+
+/* ---------- Status dots ---------- */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot--online {
+  background: var(--online);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.dot--offline {
+  background: var(--offline);
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 600;
+  transition: background-color var(--transition), opacity var(--transition), transform var(--transition);
+}
+
+.button--primary {
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--accent-strong-hover);
+}
+
+.button--primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button--block {
+  width: 100%;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.icon-button:hover,
+.icon-button[aria-expanded='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.text-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Dropdown menus ---------- */
+.dropdown {
+  position: relative;
+}
+
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  animation: pop-in 120ms ease-out;
+}
+
+.dropdown__menu--wide {
+  min-width: 240px;
+}
+
+.dropdown__label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-subtle);
+}
+
+.dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  transition: background-color var(--transition);
+}
+
+.dropdown__item:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.dropdown__item-label {
+  flex: 1;
+}
+
+.dropdown__check {
+  color: var(--accent);
+}
+
+.dropdown__item--danger {
+  color: var(--danger);
+}
+
+.dropdown__item--danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.dropdown__divider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--border);
+}
+
+.theme-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(135deg, var(--swatch-bg) 50%, var(--swatch-accent) 50%);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* ---------- Connection status pill ---------- */
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.connection-status--connected {
+  background: var(--success-soft);
+  color: var(--online);
+}
+
+.connection-status--connecting,
+.connection-status--reconnecting {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.connection-status--connecting .connection-status__icon,
+.connection-status--reconnecting .connection-status__icon {
+  animation: spin 0.9s linear infinite;
+}
+
+.connection-status--disconnected {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Empty states ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: auto;
+  padding: 40px 24px;
+  text-align: center;
+  max-width: 340px;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.empty-state__title {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.empty-state__description {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.empty-state--compact {
+  padding: 14px 8px;
+  gap: 2px;
+}
+
+.empty-state--compact .empty-state__icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-subtle);
+}
+
+.empty-state--compact .empty-state__title {
+  font-size: 13px;
+}
+
+.empty-state--compact .empty-state__description {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+/* ---------- Splash ---------- */
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 100%;
+}
+
+.splash .logo__name {
+  font-size: 24px;
+}
+
+.splash__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}

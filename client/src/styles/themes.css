@@ -1,0 +1,142 @@
+/*
+ * Every color in the app comes from these variables.
+ * --accent        accent used for text, icons and outlines (readable on --bg-elevated)
+ * --accent-strong accent used as a filled background behind white text
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111113;
+  --bg-elevated: #18181b;
+  --bg-subtle: #222226;
+  --bg-hover: #26262b;
+  --bg-input: #1e1e22;
+  --border: #2a2a30;
+  --border-strong: #3a3a42;
+  --text: #ededef;
+  --text-muted: #a1a1aa;
+  --text-subtle: #8b8b94;
+  --accent: #818cf8;
+  --accent-strong: #4f46e5;
+  --accent-strong-hover: #5b53ee;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-contrast: #ffffff;
+  --own-bubble: #4f46e5;
+  --own-bubble-text: #ffffff;
+  --bubble: #222226;
+  --bubble-text: #ededef;
+  --online: #22c55e;
+  --offline: #63636b;
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
+  --scrollbar: #3a3a42;
+  --logo-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f6f8;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f1f1f4;
+  --bg-hover: #ececf0;
+  --bg-input: #ffffff;
+  --border: #e4e4e9;
+  --border-strong: #d1d1d8;
+  --text: #18181b;
+  --text-muted: #52525b;
+  --text-subtle: #6b6b74;
+  --accent: #4f46e5;
+  --accent-strong: #4f46e5;
+  --accent-strong-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --accent-contrast: #ffffff;
+  --own-bubble: #4f46e5;
+  --own-bubble-text: #ffffff;
+  --bubble: #f0f0f3;
+  --bubble-text: #18181b;
+  --online: #16a34a;
+  --offline: #a1a1aa;
+  --warning: #b45309;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --success-soft: rgba(22, 163, 74, 0.1);
+  --shadow: 0 12px 32px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.06);
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.3);
+  --scrollbar: #d1d1d8;
+  --logo-gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
+}
+
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #0a0f1e;
+  --bg-elevated: #10172b;
+  --bg-subtle: #182139;
+  --bg-hover: #1c2742;
+  --bg-input: #131b31;
+  --border: #1f2a47;
+  --border-strong: #2c3a60;
+  --text: #e6eaf5;
+  --text-muted: #9ca8c6;
+  --text-subtle: #8290b2;
+  --accent: #a197f9;
+  --accent-strong: #5b4fe0;
+  --accent-strong-hover: #6a5ff0;
+  --accent-soft: rgba(139, 124, 248, 0.16);
+  --accent-contrast: #ffffff;
+  --own-bubble: linear-gradient(135deg, #3b5bdb, #6d4fe0);
+  --own-bubble-text: #ffffff;
+  --bubble: #182139;
+  --bubble-text: #e6eaf5;
+  --online: #34d399;
+  --offline: #56627f;
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.12);
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --shadow: 0 14px 36px rgba(2, 6, 23, 0.6), 0 2px 6px rgba(2, 6, 23, 0.4);
+  --focus-ring: 0 0 0 3px rgba(139, 124, 248, 0.45);
+  --scrollbar: #2c3a60;
+  --logo-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+}
+
+[data-theme='forest'] {
+  color-scheme: dark;
+  --bg: #0c1511;
+  --bg-elevated: #111e18;
+  --bg-subtle: #182a21;
+  --bg-hover: #1c3127;
+  --bg-input: #14231c;
+  --border: #213629;
+  --border-strong: #2e4a3a;
+  --text: #e2eee6;
+  --text-muted: #a0bbaa;
+  --text-subtle: #84a191;
+  --accent: #5cc58a;
+  --accent-strong: #1f7a4d;
+  --accent-strong-hover: #248a58;
+  --accent-soft: rgba(92, 197, 138, 0.14);
+  --accent-contrast: #ffffff;
+  --own-bubble: #1f7a4d;
+  --own-bubble-text: #ffffff;
+  --bubble: #182a21;
+  --bubble-text: #e2eee6;
+  --online: #4ade80;
+  --offline: #557063;
+  --warning: #facc15;
+  --warning-soft: rgba(250, 204, 21, 0.1);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --focus-ring: 0 0 0 3px rgba(92, 197, 138, 0.4);
+  --scrollbar: #2e4a3a;
+  --logo-gradient: linear-gradient(135deg, #15803d, #65a30d);
+}

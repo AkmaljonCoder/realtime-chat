@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Pulse - a simple real-time global chat" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Pulse - Global Chat</title>
+    <script>
+      // Apply the saved theme before React renders to avoid a flash of the wrong theme.
+      (function () {
+        var themes = ['light', 'dark', 'midnight', 'forest'];
+        var theme = 'dark';
+        try {
+          var saved = localStorage.getItem('pulse.theme');
+          if (themes.indexOf(saved) !== -1) theme = saved;
+          else if (window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

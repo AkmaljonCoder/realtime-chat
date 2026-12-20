@@ -1,0 +1,253 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { clearSessionToken, getSessionToken, saveSessionToken } from '../utils/session.js';
+import { request, socket } from '../utils/socket.js';
+
+const ChatContext = createContext(null);
+
+// After this many failed reconnect attempts we show "Disconnected" instead of "Reconnecting".
+const RECONNECTING_ATTEMPTS = 3;
+
+/**
+ * Owns the socket connection and all shared chat state.
+ *
+ * connection: 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
+ * authState:  'checking' (resuming a saved session) | 'signedOut' | 'signedIn'
+ */
+export function ChatProvider({ children }) {
+  const [connection, setConnection] = useState('connecting');
+  const [authState, setAuthState] = useState(() => (getSessionToken() ? 'checking' : 'signedOut'));
+  const [currentUser, setCurrentUser] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [typingUsers, setTypingUsers] = useState([]);
+  const [syncId, setSyncId] = useState(0);
+  const [notice, setNotice] = useState(null);
+
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const loadingOlderRef = useRef(false);
+
+  // Replaces local state with the server's snapshot (after sign-in or reconnect).
+  const applySync = useCallback((data) => {
+    setCurrentUser(data.user);
+    setUsers(data.users);
+    setMessages(data.messages);
+    setHasMore(data.hasMore);
+    setTypingUsers(data.typing);
+    setSyncId((id) => id + 1);
+    setAuthState('signedIn');
+  }, []);
+
+  const resetSession = useCallback((noticeText = null) => {
+    clearSessionToken();
+    setCurrentUser(null);
+    setUsers([]);
+    setMessages([]);
+    setHasMore(false);
+    setTypingUsers([]);
+    setAuthState('signedOut');
+    setNotice(noticeText);
+  }, []);
+
+  // ---------- Socket lifecycle ----------
+  useEffect(() => {
+    let retryTimer = null;
+
+    async function resumeSession() {
+      const sessionToken = getSessionToken();
+      if (!sessionToken) {
+        setAuthState('signedOut');
+        return;
+      }
+      try {
+        const response = await request('session:resume', { sessionToken });
+        if (response.ok) applySync(response);
+        else resetSession(response.error);
+      } catch {
+        // No answer in time. Try again if we are still connected;
+        // otherwise the next "connect" event will retry.
+        retryTimer = setTimeout(() => socket.connected && resumeSession(), 2000);
+      }
+    }
+
+    const onConnect = () => {
+      setConnection('connected');
+      resumeSession();
+    };
+
+    const onDisconnect = (reason) => {
+      setTypingUsers([]);
+      if (reason === 'io client disconnect') {
+        setConnection('disconnected');
+        return;
+      }
+      setConnection('reconnecting');
+      // The server closed the connection on purpose; Socket.IO will not retry by itself.
+      if (reason === 'io server disconnect') socket.connect();
+    };
+
+    const onReconnectAttempt = (attempt) => {
+      setConnection(attempt > RECONNECTING_ATTEMPTS ? 'disconnected' : 'reconnecting');
+    };
+
+    const onConnectError = (error) => {
+      console.warn('[socket] connection error:', error.message);
+      // socket.active is false when Socket.IO has given up retrying.
+      if (!socket.active) setConnection('disconnected');
+    };
+
+    const onUsersUpdate = (list) => setUsers(list);
+
+    const onNewMessage = (message) => {
+      setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
+    };
+
+    const onTypingUpdate = (list) => setTypingUsers(list);
+
+    const onSessionEnded = () => resetSession('You left the chat from another tab.');
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('connect_error', onConnectError);
+    socket.on('users:update', onUsersUpdate);
+    socket.on('message:new', onNewMessage);
+    socket.on('typing:update', onTypingUpdate);
+    socket.on('session:ended', onSessionEnded);
+    socket.io.on('reconnect_attempt', onReconnectAttempt);
+
+    socket.connect();
+
+    return () => {
+      clearTimeout(retryTimer);
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('connect_error', onConnectError);
+      socket.off('users:update', onUsersUpdate);
+      socket.off('message:new', onNewMessage);
+      socket.off('typing:update', onTypingUpdate);
+      socket.off('session:ended', onSessionEnded);
+      socket.io.off('reconnect_attempt', onReconnectAttempt);
+      socket.disconnect();
+    };
+  }, [applySync, resetSession]);
+
+  // ---------- Actions ----------
+
+  const register = useCallback(
+    async (values) => {
+      try {
+        const response = await request('user:register', values);
+        if (!response.ok) return response;
+        saveSessionToken(response.sessionToken);
+        setNotice(null);
+        applySync(response);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+      }
+    },
+    [applySync],
+  );
+
+  const sendMessage = useCallback(async (content) => {
+    try {
+      const response = await request('message:send', { content });
+      if (response.ok) {
+        // The broadcast usually arrives first; this is only a fallback. Duplicates are ignored.
+        setMessages((prev) =>
+          prev.some((m) => m.id === response.message.id) ? prev : [...prev, response.message],
+        );
+      }
+      return response;
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error.message === 'offline'
+            ? 'You are offline. Your message was not sent.'
+            : 'The server did not confirm your message. It may not have been delivered.',
+      };
+    }
+  }, []);
+
+  const loadOlderMessages = useCallback(async () => {
+    const oldest = messagesRef.current[0];
+    if (!oldest || loadingOlderRef.current) return;
+    loadingOlderRef.current = true;
+    try {
+      const response = await request('messages:history', { before: oldest.id });
+      if (!response.ok) return;
+      setMessages((prev) => {
+        // Ignore the result if the list was replaced (for example by a reconnect sync) meanwhile.
+        if (prev[0]?.id !== oldest.id) return prev;
+        const known = new Set(prev.map((m) => m.id));
+        return [...response.messages.filter((m) => !known.has(m.id)), ...prev];
+      });
+      setHasMore(response.hasMore);
+    } catch {
+      // Offline or timed out: the user can scroll up again to retry.
+    } finally {
+      loadingOlderRef.current = false;
+    }
+  }, []);
+
+  const setTyping = useCallback((isTyping) => {
+    if (socket.connected) socket.emit(isTyping ? 'typing:start' : 'typing:stop');
+  }, []);
+
+  const leaveChat = useCallback(async () => {
+    try {
+      await request('user:leave');
+    } catch {
+      // Even if the server did not answer, the local session is cleared below.
+    }
+    resetSession();
+    // Start a fresh anonymous connection for the sign-up screen.
+    socket.disconnect();
+    socket.connect();
+  }, [resetSession]);
+
+  const value = useMemo(
+    () => ({
+      connection,
+      authState,
+      currentUser,
+      users,
+      messages,
+      hasMore,
+      typingUsers,
+      syncId,
+      notice,
+      register,
+      sendMessage,
+      loadOlderMessages,
+      setTyping,
+      leaveChat,
+    }),
+    [
+      connection,
+      authState,
+      currentUser,
+      users,
+      messages,
+      hasMore,
+      typingUsers,
+      syncId,
+      notice,
+      register,
+      sendMessage,
+      loadOlderMessages,
+      setTyping,
+      leaveChat,
+    ],
+  );
+
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
+}
+
+export function useChat() {
+  const context = useContext(ChatContext);
+  if (!context) throw new Error('useChat must be used inside <ChatProvider>');
+  return context;
+}
