@@ -24,7 +24,7 @@ export function ChatProvider({ children }) {
   const [typingUsers, setTypingUsers] = useState([]);
   const [syncId, setSyncId] = useState(0);
   const [notice, setNotice] = useState(null);
-  const [stickers, setStickers] = useState([]);
+  const [stickerPacks, setStickerPacks] = useState([]);
 
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
@@ -39,7 +39,7 @@ export function ChatProvider({ children }) {
     setMessages(data.messages);
     setHasMore(data.hasMore);
     setTypingUsers(data.typing);
-    setStickers(data.stickers ?? []);
+    setStickerPacks(data.stickerPacks ?? []);
     setSyncId((id) => id + 1);
     setAuthState('signedIn');
   }, []);
@@ -243,7 +243,7 @@ export function ChatProvider({ children }) {
       typingUsers,
       syncId,
       notice,
-      stickers,
+      stickerPacks,
       register,
       sendMessage,
       sendSticker,
@@ -261,7 +261,7 @@ export function ChatProvider({ children }) {
       typingUsers,
       syncId,
       notice,
-      stickers,
+      stickerPacks,
       register,
       sendMessage,
       sendSticker,

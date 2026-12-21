@@ -1,7 +1,7 @@
 // Registration, session resume, leaving, and online presence.
 
 import { DISCONNECT_GRACE_MS } from '../config.js';
-import { STICKERS } from '../data/stickers.js';
+import { STICKER_PACKS } from '../data/stickers.js';
 import {
   createUser,
   getMessagesPage,
@@ -37,7 +37,7 @@ function buildSync(user) {
     messages,
     hasMore,
     typing: listTyping(),
-    stickers: STICKERS,
+    stickerPacks: STICKER_PACKS,
   };
 }
 

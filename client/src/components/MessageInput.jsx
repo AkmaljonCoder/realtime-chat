@@ -11,7 +11,7 @@ const MAX_TEXTAREA_HEIGHT = 168;
 const STICKER_PANEL_ID = 'sticker-panel';
 
 export function MessageInput() {
-  const { connection, sendMessage, sendSticker, setTyping, stickers } = useChat();
+  const { connection, sendMessage, sendSticker, setTyping, stickerPacks } = useChat();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
@@ -158,7 +158,7 @@ export function MessageInput() {
       {stickersOpen && (
         <StickerPicker
           id={STICKER_PANEL_ID}
-          stickers={stickers}
+          packs={stickerPacks}
           disabled={!isConnected}
           onSelect={handleStickerSelect}
         />

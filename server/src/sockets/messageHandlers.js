@@ -38,7 +38,7 @@ export function registerMessageHandlers(io, socket) {
     const { value: sticker, error } = validateSticker(payload);
     if (error) return reply({ ok: false, error });
 
-    postUserMessage(user, { content: '', sticker: { id: sticker.id, path: sticker.path } }, reply);
+    postUserMessage(user, { content: '', sticker: { ...sticker } }, reply);
   });
 
   handle(socket, 'messages:history', (payload, reply) => {

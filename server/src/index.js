@@ -3,7 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { Server } from 'socket.io';
 import { CLIENT_ORIGINS, PORT } from './config.js';
-import { STICKERS, STICKERS_DIR, STICKERS_ROUTE } from './data/stickers.js';
+import { STICKER_COUNT, STICKER_PACKS, STICKERS_DIR, STICKERS_ROUTE } from './data/stickers.js';
 import { getStats } from './data/store.js';
 import { registerSocketHandlers } from './sockets/index.js';
 
@@ -34,5 +34,5 @@ registerSocketHandlers(io);
 httpServer.listen(PORT, () => {
   console.log(`Pulse server listening on http://localhost:${PORT}`);
   console.log(`Allowed client origins: ${CLIENT_ORIGINS.join(', ')}`);
-  console.log(`Loaded ${STICKERS.length} stickers`);
+  console.log(`Loaded ${STICKER_COUNT} stickers in ${STICKER_PACKS.length} packs`);
 });

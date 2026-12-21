@@ -617,15 +617,65 @@
   z-index: 20;
   width: 344px;
   max-width: calc(100% - 32px);
-  max-height: 340px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  max-height: 380px;
+  overflow: hidden;
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);
   box-shadow: var(--shadow);
   animation: pop-in 140ms ease-out;
+}
+
+.sticker-picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.sticker-picker__tabs {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sticker-picker__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sticker-picker__tab {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.sticker-picker__tab:hover {
+  color: var(--text);
+}
+
+.sticker-picker__tab[aria-selected='true'] {
+  border-color: transparent;
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
+}
+
+/* Only the stickers scroll; the pack tabs stay in place. The grid must not be the
+   scrolling element itself: a height-limited grid squeezes its rows and the squares collapse. */
+.sticker-picker__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sticker-picker__grid {
@@ -675,6 +725,11 @@
   text-align: center;
   font-size: 13px;
   color: var(--text-subtle);
+}
+
+/* Real stickers (often transparent or not square) are shown whole, centered in their square. */
+.sticker-fit--contain img {
+  object-fit: contain;
 }
 
 @keyframes slide-up {

@@ -37,7 +37,7 @@ export const MessageItem = memo(function MessageItem({ message, isOwn, grouped }
           </header>
         )}
         {message.sticker ? (
-          <div className="message__sticker">
+          <div className={`message__sticker sticker-fit--${message.sticker.fit ?? 'cover'}`}>
             <img src={stickerUrl(message.sticker.path)} alt="Sticker" decoding="async" draggable="false" />
           </div>
         ) : (
