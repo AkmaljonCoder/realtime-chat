@@ -1,19 +1,24 @@
 import { addMessage, getMessagesPage } from '../data/store.js';
 import { getSocketUser, handle, NOT_AUTHENTICATED } from '../utils/socketHelpers.js';
-import { validateMessage, validateSticker } from '../utils/validation.js';
+import { validateMessage, validateReplyTo, validateSticker } from '../utils/validation.js';
 import { CHAT_ROOM } from './broadcast.js';
 import { stopTyping } from './typingHandlers.js';
 
 export function registerMessageHandlers(io, socket) {
   // The sender's identity comes from the server-side session, never from the payload.
-  function postUserMessage(user, fields, reply) {
+  function postUserMessage(user, payload, fields, reply) {
+    const { value: replyTo, error } = validateReplyTo(payload);
+    if (error) return reply({ ok: false, error });
+
     const message = addMessage({
       type: 'user',
       userId: user.id,
       username: user.name,
       avatar: user.avatar,
       avatarColor: user.avatarColor,
+      role: user.role,
       ...fields,
+      ...(replyTo && { replyTo }),
     });
 
     stopTyping(io, user.id);
@@ -28,7 +33,7 @@ export function registerMessageHandlers(io, socket) {
     const { value: content, error } = validateMessage(payload);
     if (error) return reply({ ok: false, error });
 
-    postUserMessage(user, { content }, reply);
+    postUserMessage(user, payload, { content }, reply);
   });
 
   handle(socket, 'sticker:send', (payload, reply) => {
@@ -38,7 +43,7 @@ export function registerMessageHandlers(io, socket) {
     const { value: sticker, error } = validateSticker(payload);
     if (error) return reply({ ok: false, error });
 
-    postUserMessage(user, { content: '', sticker: { ...sticker } }, reply);
+    postUserMessage(user, payload, { content: '', sticker: { ...sticker } }, reply);
   });
 
   handle(socket, 'messages:history', (payload, reply) => {

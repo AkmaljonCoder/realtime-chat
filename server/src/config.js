@@ -8,6 +8,11 @@ export const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || 'http://localhost:51
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// The main admin (owner). Signs in on the client's /admin page. Admin sign-in is
+// disabled until ADMIN_PASSWORD is set. Only the owner can remove other admins.
+export const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'admin').trim();
+export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+
 // How long a user stays "online" after their last socket disconnects.
 // This lets a page refresh reconnect without showing "left" / "joined" messages.
 export const DISCONNECT_GRACE_MS = Number(process.env.DISCONNECT_GRACE_MS) || 3000;

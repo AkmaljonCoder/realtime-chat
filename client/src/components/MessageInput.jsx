@@ -1,16 +1,18 @@
-import { CircleAlert, LoaderCircle, SendHorizontal, Sticker } from 'lucide-react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { CircleAlert, LoaderCircle, Reply, SendHorizontal, Sticker, X } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useChat } from '../context/ChatContext.jsx';
 import { useDismiss } from '../hooks/useDismiss.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useTypingEmitter } from '../hooks/useTypingEmitter.js';
 import { MESSAGE_COUNTER_THRESHOLD, MESSAGE_MAX_LENGTH, MOBILE_QUERY } from '../utils/constants.js';
+import { ReplyQuote } from './MessageItem.jsx';
 import { StickerPicker } from './StickerPicker.jsx';
 
 const MAX_TEXTAREA_HEIGHT = 168;
 const STICKER_PANEL_ID = 'sticker-panel';
 
-export function MessageInput() {
+/** replyTo: the message being replied to (or null); onCancelReply clears it. */
+export function MessageInput({ replyTo = null, onCancelReply }) {
   const { connection, sendMessage, sendSticker, setTyping, stickerPacks } = useChat();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -38,9 +40,15 @@ export function MessageInput() {
       setStickersOpen(false);
       textareaRef.current?.focus();
     }
-    const response = await sendSticker(stickerId);
-    if (!response.ok) setError(response.error);
+    const response = await sendSticker(stickerId, replyTo?.id);
+    if (response.ok) onCancelReply?.();
+    else setError(response.error);
   }
+
+  // Starting a reply puts the cursor in the message box (on phones this also closes the stickers).
+  useEffect(() => {
+    if (replyTo) textareaRef.current?.focus();
+  }, [replyTo]);
 
   const isConnected = connection === 'connected';
   const isEmpty = text.trim().length === 0;
@@ -59,10 +67,14 @@ export function MessageInput() {
     setError(null);
     typing.stop();
 
-    const response = await sendMessage(text);
+    const response = await sendMessage(text, replyTo?.id);
     setSending(false);
-    if (response.ok) setText('');
-    else setError(response.error);
+    if (response.ok) {
+      setText('');
+      onCancelReply?.();
+    } else {
+      setError(response.error);
+    }
     textareaRef.current?.focus();
   }
 
@@ -76,6 +88,10 @@ export function MessageInput() {
   }
 
   function handleKeyDown(event) {
+    if (event.key === 'Escape' && replyTo) {
+      onCancelReply?.();
+      return;
+    }
     // Enter sends, Shift+Enter adds a new line. Ignore Enter while an IME is composing text.
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -93,6 +109,22 @@ export function MessageInput() {
           <CircleAlert size={14} aria-hidden="true" />
           {error}
         </p>
+      )}
+
+      {replyTo && (
+        <div className="composer__reply">
+          <Reply size={16} className="composer__reply-icon" aria-hidden="true" />
+          <ReplyQuote className="reply-quote--composer" replyTo={replyTo} />
+          <button
+            type="button"
+            className="composer__reply-cancel"
+            onClick={onCancelReply}
+            aria-label="Cancel reply"
+            title="Cancel reply"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       <form

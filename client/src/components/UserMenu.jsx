@@ -1,7 +1,9 @@
-import { ChevronDown, LoaderCircle, LogOut } from 'lucide-react';
+import { ChevronDown, LoaderCircle, LogOut, ShieldCheck } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useChat } from '../context/ChatContext.jsx';
 import { useDismiss } from '../hooks/useDismiss.js';
+import { navigate } from '../hooks/usePath.js';
+import { isAdminRole } from '../utils/constants.js';
 import { Avatar } from './Avatar.jsx';
 
 export function UserMenu() {
@@ -44,6 +46,12 @@ export function UserMenu() {
             </div>
           </div>
           <div className="dropdown__divider" />
+          {isAdminRole(currentUser.role) && (
+            <button type="button" role="menuitem" className="dropdown__item" onClick={() => navigate('/admin')}>
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span className="dropdown__item-label">Admin panel</span>
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

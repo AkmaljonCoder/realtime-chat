@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ConnectionBanner } from '../components/ConnectionBanner.jsx';
 import { Header } from '../components/Header.jsx';
 import { MessageInput } from '../components/MessageInput.jsx';
@@ -8,6 +8,9 @@ import { UsersSidebar } from '../components/UsersSidebar.jsx';
 
 export function ChatPage() {
   const [membersOpen, setMembersOpen] = useState(false);
+  // The message the user is replying to, shown above the message box.
+  const [replyTo, setReplyTo] = useState(null);
+  const cancelReply = useCallback(() => setReplyTo(null), []);
 
   // Close the mobile members drawer with Escape.
   useEffect(() => {
@@ -23,9 +26,9 @@ export function ChatPage() {
       <div className="app-body">
         <main className="chat-panel">
           <ConnectionBanner />
-          <MessageList />
+          <MessageList onReply={setReplyTo} />
           <TypingIndicator />
-          <MessageInput />
+          <MessageInput replyTo={replyTo} onCancelReply={cancelReply} />
         </main>
         <UsersSidebar open={membersOpen} onClose={() => setMembersOpen(false)} />
       </div>

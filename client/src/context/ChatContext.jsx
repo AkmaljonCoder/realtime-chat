@@ -5,6 +5,12 @@ import { playMessageSound, unlockSound } from '../utils/sound.js';
 
 const ChatContext = createContext(null);
 
+const SESSION_ENDED_NOTICES = {
+  left: 'You left the chat from another tab.',
+  banned: 'You have been banned from this chat.',
+  'admin-removed': 'Your admin access was removed.',
+};
+
 // After this many failed reconnect attempts we show "Disconnected" instead of "Reconnecting".
 const RECONNECTING_ATTEMPTS = 3;
 
@@ -115,7 +121,7 @@ export function ChatProvider({ children }) {
 
     const onTypingUpdate = (list) => setTypingUsers(list);
 
-    const onSessionEnded = () => resetSession('You left the chat from another tab.');
+    const onSessionEnded = ({ reason } = {}) => resetSession(SESSION_ENDED_NOTICES[reason] ?? SESSION_ENDED_NOTICES.left);
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -170,8 +176,41 @@ export function ChatProvider({ children }) {
     [applySync],
   );
 
-  const sendMessage = useCallback((content) => submitMessage('message:send', { content }), []);
-  const sendSticker = useCallback((stickerId) => submitMessage('sticker:send', { stickerId }), []);
+  /** Signs in on the admin page; the admin then also chats with an admin tag. */
+  const adminLogin = useCallback(
+    async (username, password) => {
+      try {
+        const response = await request('admin:login', { username, password });
+        if (!response.ok) return response;
+        saveSessionToken(response.sessionToken);
+        setNotice(null);
+        applySync(response);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+      }
+    },
+    [applySync],
+  );
+
+  /** Admin-only requests (overview, ban, unban, create, remove). */
+  const adminRequest = useCallback(async (event, payload) => {
+    try {
+      return await request(event, payload);
+    } catch {
+      return { ok: false, error: 'The server did not answer. Check your connection and try again.' };
+    }
+  }, []);
+
+  // replyToId is optional: the id of the message being replied to.
+  const sendMessage = useCallback(
+    (content, replyToId) => submitMessage('message:send', { content, replyToId }),
+    [],
+  );
+  const sendSticker = useCallback(
+    (stickerId, replyToId) => submitMessage('sticker:send', { stickerId, replyToId }),
+    [],
+  );
 
   /** Sends a text or sticker message and adds the confirmed message to the list. */
   async function submitMessage(event, payload) {
@@ -245,6 +284,8 @@ export function ChatProvider({ children }) {
       notice,
       stickerPacks,
       register,
+      adminLogin,
+      adminRequest,
       sendMessage,
       sendSticker,
       loadOlderMessages,
@@ -263,6 +304,8 @@ export function ChatProvider({ children }) {
       notice,
       stickerPacks,
       register,
+      adminLogin,
+      adminRequest,
       sendMessage,
       sendSticker,
       loadOlderMessages,

@@ -11,6 +11,8 @@ const sessions = new Map();
 const messages = [];
 /** ids of users who are currently typing */
 const typingUsers = new Set();
+/** IP addresses of banned users; nobody can join from them */
+const bannedIps = new Set();
 
 const now = () => new Date().toISOString();
 
@@ -23,13 +25,15 @@ export function toPublicUser(user) {
     name: user.name,
     avatar: user.avatar,
     avatarColor: user.avatarColor,
+    role: user.role,
     isOnline: user.isOnline,
     joinedAt: user.joinedAt,
     lastSeen: user.lastSeen,
   };
 }
 
-export function createUser({ name, avatar, avatarColor }) {
+/** role: 'user' | 'admin' | 'owner'. Admin chat users are created by an admin sign-in. */
+export function createUser({ name, avatar, avatarColor, role = 'user' }) {
   const timestamp = now();
   const user = {
     id: randomUUID(),
@@ -39,15 +43,22 @@ export function createUser({ name, avatar, avatarColor }) {
     name,
     avatar,
     avatarColor,
+    role,
+    banned: false,
+    /** Last IP address the user connected from; used for bans. Never sent to clients. */
+    lastIp: null,
     isOnline: false,
     joinedAt: timestamp,
     lastSeen: timestamp,
   };
-  const sessionToken = randomBytes(24).toString('hex');
-
   users.set(user.id, user);
-  sessions.set(sessionToken, user.id);
-  return { user, sessionToken };
+  return { user, sessionToken: createSession(user.id) };
+}
+
+export function createSession(userId) {
+  const sessionToken = randomBytes(24).toString('hex');
+  sessions.set(sessionToken, userId);
+  return sessionToken;
 }
 
 export function getUserById(userId) {
@@ -69,7 +80,7 @@ export function revokeSessions(userId) {
 export function isNameTaken(name, exceptUserId = null) {
   const wanted = name.toLowerCase();
   for (const user of users.values()) {
-    if (user.isOnline && user.id !== exceptUserId && user.name.toLowerCase() === wanted) {
+    if (user.isOnline && !user.banned && user.id !== exceptUserId && user.name.toLowerCase() === wanted) {
       return true;
     }
   }
@@ -86,8 +97,30 @@ export function markOffline(user) {
   user.lastSeen = now();
 }
 
+/** The members list everyone sees. Banned users are left out. */
 export function listUsers() {
-  return [...users.values()].map(toPublicUser);
+  return [...users.values()].filter((user) => !user.banned).map(toPublicUser);
+}
+
+/** Everyone, including banned users, for the admin page. */
+export function listUsersForAdmin() {
+  return [...users.values()].map((user) => ({ ...toPublicUser(user), banned: user.banned }));
+}
+
+// ---------- Bans ----------
+
+export function banUser(user) {
+  user.banned = true;
+  if (user.lastIp) bannedIps.add(user.lastIp);
+}
+
+export function unbanUser(user) {
+  user.banned = false;
+  if (user.lastIp) bannedIps.delete(user.lastIp);
+}
+
+export function isIpBanned(ip) {
+  return Boolean(ip) && bannedIps.has(ip);
 }
 
 // ---------- Messages ----------
@@ -102,6 +135,11 @@ export function addMessage(fields) {
   messages.push(message);
   if (messages.length > MAX_STORED_MESSAGES) messages.shift();
   return message;
+}
+
+export function getMessageById(id) {
+  if (typeof id !== 'string') return null;
+  return messages.find((message) => message.id === id) ?? null;
 }
 
 /**

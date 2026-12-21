@@ -26,6 +26,18 @@ export function getSocketUser(socket) {
   return user && user.socketIds.has(socket.id) ? user : null;
 }
 
+export const isAdmin = (user) => user?.role === 'admin' || user?.role === 'owner';
+
+/**
+ * The client's IP address. On Render the app runs behind a proxy, which puts the
+ * real address first in X-Forwarded-For.
+ */
+export function getSocketIp(socket) {
+  const forwarded = socket.handshake.headers['x-forwarded-for'];
+  const first = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '';
+  return first || socket.handshake.address || null;
+}
+
 export const NOT_AUTHENTICATED = {
   ok: false,
   code: 'NOT_AUTHENTICATED',

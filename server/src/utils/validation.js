@@ -8,6 +8,7 @@ import {
   NAME_MIN_LENGTH,
 } from '../data/constants.js';
 import { getSticker } from '../data/stickers.js';
+import { getMessageById } from '../data/store.js';
 
 export function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -57,6 +58,66 @@ export function validateSticker(payload) {
   const sticker = getSticker(payload.stickerId);
   if (!sticker) return { error: 'That sticker does not exist.' };
   return { value: sticker };
+}
+
+const REPLY_PREVIEW_LENGTH = 140;
+
+/**
+ * The optional `replyToId` of a new message. Returns a small snapshot of the original
+ * message, so the quote still shows after the original scrolls out of the history.
+ */
+export function validateReplyTo(payload) {
+  const replyToId = payload?.replyToId;
+  if (replyToId === undefined || replyToId === null) return { value: null };
+
+  const original = getMessageById(replyToId);
+  if (!original || original.type !== 'user') {
+    return { error: 'The message you replied to is no longer available.' };
+  }
+  return {
+    value: {
+      id: original.id,
+      userId: original.userId,
+      username: original.username,
+      content: original.content.slice(0, REPLY_PREVIEW_LENGTH),
+      ...(original.sticker && { sticker: original.sticker }),
+    },
+  };
+}
+
+export const ADMIN_PASSWORD_MIN_LENGTH = 8;
+const ADMIN_PASSWORD_MAX_LENGTH = 128;
+
+/** Sign-in form: only checks the shape; the credentials are checked against the admin list. */
+export function validateAdminLogin(payload) {
+  if (!isPlainObject(payload)) return { error: 'Invalid request.' };
+  const { username, password } = payload;
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+    return { error: 'Enter your username and password.' };
+  }
+  if (username.length > 100 || password.length > ADMIN_PASSWORD_MAX_LENGTH) {
+    return { error: 'Wrong username or password.' };
+  }
+  return { value: { username: normalizeName(username), password } };
+}
+
+/** A new admin account. The username is also the admin's display name in the chat. */
+export function validateNewAdmin(payload) {
+  if (!isPlainObject(payload)) return { error: 'Invalid request.' };
+  const { username, password } = payload;
+  if (typeof username !== 'string') return { error: 'Username is required.' };
+
+  const cleanName = normalizeName(username);
+  if (cleanName.length < NAME_MIN_LENGTH || cleanName.length > NAME_MAX_LENGTH) {
+    return { error: `Username must be ${NAME_MIN_LENGTH} to ${NAME_MAX_LENGTH} characters.` };
+  }
+  if (typeof password !== 'string' || password.length < ADMIN_PASSWORD_MIN_LENGTH) {
+    return { error: `Password must be at least ${ADMIN_PASSWORD_MIN_LENGTH} characters.` };
+  }
+  if (password.length > ADMIN_PASSWORD_MAX_LENGTH) {
+    return { error: `Password must be at most ${ADMIN_PASSWORD_MAX_LENGTH} characters.` };
+  }
+  return { value: { username: cleanName, password } };
 }
 
 export function validateSessionToken(payload) {

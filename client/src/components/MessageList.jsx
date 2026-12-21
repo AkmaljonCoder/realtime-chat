@@ -36,7 +36,7 @@ function buildItems(messages) {
   return items;
 }
 
-export function MessageList() {
+export function MessageList({ onReply }) {
   const { messages, currentUser, hasMore, loadOlderMessages, syncId } = useChat();
   const listRef = useRef(null);
   const nearBottomRef = useRef(true);
@@ -166,6 +166,7 @@ export function MessageList() {
                   message={item.message}
                   grouped={item.grouped}
                   isOwn={item.message.userId === currentUser?.id}
+                  onReply={onReply}
                 />
               );
             })}

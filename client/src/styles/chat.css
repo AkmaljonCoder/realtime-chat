@@ -317,6 +317,159 @@
   }
 }
 
+/* ---------- Replies ---------- */
+/* The bubble (or sticker) and its reply button sit side by side. */
+.message__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.message__row > .message__bubble {
+  min-width: 0;
+}
+
+.message--own .message__row {
+  flex-direction: row-reverse;
+}
+
+.message__reply-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-subtle);
+  opacity: 0;
+  transition: opacity var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.message:hover .message__reply-button,
+.message__reply-button:focus-visible {
+  opacity: 1;
+}
+
+.message__reply-button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* Touch screens have no hover, so the reply button is always shown, softly. */
+@media (hover: none) {
+  .message__reply-button {
+    opacity: 0.6;
+  }
+}
+
+/* A quoted message: above a reply in the chat, and above the message box while replying. */
+.reply-quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-bottom: 3px;
+  padding: 4px 10px 4px 8px;
+  border: none;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.35;
+  transition: background-color var(--transition);
+}
+
+.reply-quote:hover {
+  background: var(--bg-hover);
+}
+
+.reply-quote__thumb {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.reply-quote__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.reply-quote__author {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.reply-quote__content {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+
+/* Flash when jumping to the original message from a quote. */
+.message--flash {
+  border-radius: 12px;
+  animation: message-flash 1.6s ease-out;
+}
+
+@keyframes message-flash {
+  0%,
+  30% {
+    background: var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.composer__reply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  animation: pop-in 120ms ease-out;
+}
+
+.composer__reply-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.reply-quote--composer {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+}
+
+.composer__reply-cancel {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-subtle);
+}
+
+.composer__reply-cancel:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
 /* ---------- System messages ---------- */
 .system-message {
   display: flex;
@@ -333,6 +486,10 @@
 
 .system-message svg {
   flex-shrink: 0;
+}
+
+.system-message--ban svg {
+  color: var(--danger);
 }
 
 .system-message--join svg {
@@ -770,10 +927,17 @@
     height: 36px;
   }
   .message-list {
-    padding: 8px 12px 12px;
+    padding: 8px 8px 12px;
+  }
+  .message {
+    gap: 8px;
+  }
+  /* Your own messages have no avatar on phones, so they reach the right edge. */
+  .message--own .message__gutter {
+    display: none;
   }
   .message__body {
-    max-width: 82%;
+    max-width: 86%;
   }
   .composer {
     padding: 0 10px 10px;

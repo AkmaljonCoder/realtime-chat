@@ -154,6 +154,16 @@
   letter-spacing: 0.02em;
 }
 
+.tag--admin {
+  background: rgba(217, 119, 6, 0.16);
+  color: #d97706;
+}
+
+.tag--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 /* ---------- Dropdown menus ---------- */
 .dropdown {
   position: relative;
