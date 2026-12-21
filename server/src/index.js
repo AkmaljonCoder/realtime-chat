@@ -3,11 +3,15 @@ import cors from 'cors';
 import express from 'express';
 import { Server } from 'socket.io';
 import { CLIENT_ORIGINS, PORT } from './config.js';
+import { STICKERS, STICKERS_DIR, STICKERS_ROUTE } from './data/stickers.js';
 import { getStats } from './data/store.js';
 import { registerSocketHandlers } from './sockets/index.js';
 
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGINS }));
+
+// Sticker images. The files never change under the same name, so browsers may cache them.
+app.use(STICKERS_ROUTE, express.static(STICKERS_DIR, { maxAge: '7d', index: false }));
 
 app.get('/', (_req, res) => {
   res.type('text/plain').send('Pulse server is running. Open the client app to chat.');
@@ -30,4 +34,5 @@ registerSocketHandlers(io);
 httpServer.listen(PORT, () => {
   console.log(`Pulse server listening on http://localhost:${PORT}`);
   console.log(`Allowed client origins: ${CLIENT_ORIGINS.join(', ')}`);
+  console.log(`Loaded ${STICKERS.length} stickers`);
 });

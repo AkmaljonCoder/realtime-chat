@@ -1,4 +1,12 @@
-export const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001';
+// Trailing slashes are removed so paths like `${SERVER_URL}/stickers/...` stay valid
+// even if the environment variable was set with one.
+export const SERVER_URL = (import.meta.env.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/+$/, '');
+
+/** Full URL of a sticker image from its server path (for example "/stickers/sticker1.jpg"). */
+export const stickerUrl = (path) => `${SERVER_URL}${path}`;
+
+/** Matches the CSS breakpoint where the layout switches to the phone version. */
+export const MOBILE_QUERY = '(max-width: 640px)';
 
 export const NAME_MIN_LENGTH = 2;
 export const NAME_MAX_LENGTH = 20;

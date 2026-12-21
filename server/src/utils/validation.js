@@ -7,6 +7,7 @@ import {
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
 } from '../data/constants.js';
+import { getSticker } from '../data/stickers.js';
 
 export function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -49,6 +50,13 @@ export function validateMessage(payload) {
     return { error: `Message cannot be longer than ${MESSAGE_MAX_LENGTH} characters.` };
   }
   return { value: content };
+}
+
+export function validateSticker(payload) {
+  if (!isPlainObject(payload)) return { error: 'Invalid sticker.' };
+  const sticker = getSticker(payload.stickerId);
+  if (!sticker) return { error: 'That sticker does not exist.' };
+  return { value: sticker };
 }
 
 export function validateSessionToken(payload) {

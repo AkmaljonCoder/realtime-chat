@@ -1,5 +1,5 @@
 import { ArrowDown, LoaderCircle, MessagesSquare } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '../context/ChatContext.jsx';
 import { dayKey, formatDayLabel } from '../utils/format.js';
 import { EmptyState } from './EmptyState.jsx';
@@ -84,6 +84,18 @@ export function MessageList() {
 
     previousRef.current = { firstId, lastId, scrollHeight: list.scrollHeight, syncId };
   }, [messages, syncId, currentUser]);
+
+  // When the list gets shorter (the phone keyboard or the sticker panel opens),
+  // keep the newest messages in view if the user was already at the bottom.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      if (nearBottomRef.current) list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   async function loadOlder() {
     if (loadingOlder) return;

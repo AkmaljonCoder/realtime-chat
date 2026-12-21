@@ -1,6 +1,7 @@
 // Registration, session resume, leaving, and online presence.
 
 import { DISCONNECT_GRACE_MS } from '../config.js';
+import { STICKERS } from '../data/stickers.js';
 import {
   createUser,
   getMessagesPage,
@@ -30,7 +31,14 @@ function cancelOfflineTimer(userId) {
 /** Everything a client needs right after signing in or reconnecting. */
 function buildSync(user) {
   const { messages, hasMore } = getMessagesPage();
-  return { user: toPublicUser(user), users: listUsers(), messages, hasMore, typing: listTyping() };
+  return {
+    user: toPublicUser(user),
+    users: listUsers(),
+    messages,
+    hasMore,
+    typing: listTyping(),
+    stickers: STICKERS,
+  };
 }
 
 function attachSocket(io, socket, user) {

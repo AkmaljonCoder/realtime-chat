@@ -1,10 +1,26 @@
 import { addMessage, getMessagesPage } from '../data/store.js';
 import { getSocketUser, handle, NOT_AUTHENTICATED } from '../utils/socketHelpers.js';
-import { validateMessage } from '../utils/validation.js';
+import { validateMessage, validateSticker } from '../utils/validation.js';
 import { CHAT_ROOM } from './broadcast.js';
 import { stopTyping } from './typingHandlers.js';
 
 export function registerMessageHandlers(io, socket) {
+  // The sender's identity comes from the server-side session, never from the payload.
+  function postUserMessage(user, fields, reply) {
+    const message = addMessage({
+      type: 'user',
+      userId: user.id,
+      username: user.name,
+      avatar: user.avatar,
+      avatarColor: user.avatarColor,
+      ...fields,
+    });
+
+    stopTyping(io, user.id);
+    io.to(CHAT_ROOM).emit('message:new', message);
+    reply({ ok: true, message });
+  }
+
   handle(socket, 'message:send', (payload, reply) => {
     const user = getSocketUser(socket);
     if (!user) return reply(NOT_AUTHENTICATED);
@@ -12,20 +28,17 @@ export function registerMessageHandlers(io, socket) {
     const { value: content, error } = validateMessage(payload);
     if (error) return reply({ ok: false, error });
 
-    // The sender's identity comes from the server-side session,
-    // never from the payload.
-    const message = addMessage({
-      type: 'user',
-      userId: user.id,
-      username: user.name,
-      avatar: user.avatar,
-      avatarColor: user.avatarColor,
-      content,
-    });
+    postUserMessage(user, { content }, reply);
+  });
 
-    stopTyping(io, user.id);
-    io.to(CHAT_ROOM).emit('message:new', message);
-    reply({ ok: true, message });
+  handle(socket, 'sticker:send', (payload, reply) => {
+    const user = getSocketUser(socket);
+    if (!user) return reply(NOT_AUTHENTICATED);
+
+    const { value: sticker, error } = validateSticker(payload);
+    if (error) return reply({ ok: false, error });
+
+    postUserMessage(user, { content: '', sticker: { id: sticker.id, path: sticker.path } }, reply);
   });
 
   handle(socket, 'messages:history', (payload, reply) => {

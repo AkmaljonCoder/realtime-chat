@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clearSessionToken, getSessionToken, saveSessionToken } from '../utils/session.js';
 import { request, socket } from '../utils/socket.js';
+import { playMessageSound, unlockSound } from '../utils/sound.js';
 
 const ChatContext = createContext(null);
 
@@ -23,9 +24,12 @@ export function ChatProvider({ children }) {
   const [typingUsers, setTypingUsers] = useState([]);
   const [syncId, setSyncId] = useState(0);
   const [notice, setNotice] = useState(null);
+  const [stickers, setStickers] = useState([]);
 
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
   const loadingOlderRef = useRef(false);
 
   // Replaces local state with the server's snapshot (after sign-in or reconnect).
@@ -35,6 +39,7 @@ export function ChatProvider({ children }) {
     setMessages(data.messages);
     setHasMore(data.hasMore);
     setTypingUsers(data.typing);
+    setStickers(data.stickers ?? []);
     setSyncId((id) => id + 1);
     setAuthState('signedIn');
   }, []);
@@ -100,6 +105,11 @@ export function ChatProvider({ children }) {
     const onUsersUpdate = (list) => setUsers(list);
 
     const onNewMessage = (message) => {
+      // Play the sound only for new messages from other people.
+      const isNew = !messagesRef.current.some((m) => m.id === message.id);
+      if (isNew && message.type === 'user' && message.userId !== currentUserRef.current?.id) {
+        playMessageSound();
+      }
       setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
     };
 
@@ -132,6 +142,16 @@ export function ChatProvider({ children }) {
     };
   }, [applySync, resetSession]);
 
+  // Browsers allow audio only after a user interaction, so unlock it on taps and key presses.
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSound);
+    document.addEventListener('keydown', unlockSound);
+    return () => {
+      document.removeEventListener('pointerdown', unlockSound);
+      document.removeEventListener('keydown', unlockSound);
+    };
+  }, []);
+
   // ---------- Actions ----------
 
   const register = useCallback(
@@ -150,9 +170,13 @@ export function ChatProvider({ children }) {
     [applySync],
   );
 
-  const sendMessage = useCallback(async (content) => {
+  const sendMessage = useCallback((content) => submitMessage('message:send', { content }), []);
+  const sendSticker = useCallback((stickerId) => submitMessage('sticker:send', { stickerId }), []);
+
+  /** Sends a text or sticker message and adds the confirmed message to the list. */
+  async function submitMessage(event, payload) {
     try {
-      const response = await request('message:send', { content });
+      const response = await request(event, payload);
       if (response.ok) {
         // The broadcast usually arrives first; this is only a fallback. Duplicates are ignored.
         setMessages((prev) =>
@@ -169,7 +193,7 @@ export function ChatProvider({ children }) {
             : 'The server did not confirm your message. It may not have been delivered.',
       };
     }
-  }, []);
+  }
 
   const loadOlderMessages = useCallback(async () => {
     const oldest = messagesRef.current[0];
@@ -219,8 +243,10 @@ export function ChatProvider({ children }) {
       typingUsers,
       syncId,
       notice,
+      stickers,
       register,
       sendMessage,
+      sendSticker,
       loadOlderMessages,
       setTyping,
       leaveChat,
@@ -235,8 +261,10 @@ export function ChatProvider({ children }) {
       typingUsers,
       syncId,
       notice,
+      stickers,
       register,
       sendMessage,
+      sendSticker,
       loadOlderMessages,
       setTyping,
       leaveChat,

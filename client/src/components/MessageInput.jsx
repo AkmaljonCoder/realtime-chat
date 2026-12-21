@@ -1,18 +1,46 @@
-import { CircleAlert, LoaderCircle, SendHorizontal } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { CircleAlert, LoaderCircle, SendHorizontal, Sticker } from 'lucide-react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useChat } from '../context/ChatContext.jsx';
+import { useDismiss } from '../hooks/useDismiss.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useTypingEmitter } from '../hooks/useTypingEmitter.js';
-import { MESSAGE_COUNTER_THRESHOLD, MESSAGE_MAX_LENGTH } from '../utils/constants.js';
+import { MESSAGE_COUNTER_THRESHOLD, MESSAGE_MAX_LENGTH, MOBILE_QUERY } from '../utils/constants.js';
+import { StickerPicker } from './StickerPicker.jsx';
 
 const MAX_TEXTAREA_HEIGHT = 168;
+const STICKER_PANEL_ID = 'sticker-panel';
 
 export function MessageInput() {
-  const { connection, sendMessage, setTyping } = useChat();
+  const { connection, sendMessage, sendSticker, setTyping, stickers } = useChat();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [stickersOpen, setStickersOpen] = useState(false);
   const textareaRef = useRef(null);
+  const composerRef = useRef(null);
   const typing = useTypingEmitter(setTyping);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+
+  const closeStickers = useCallback(() => setStickersOpen(false), []);
+  useDismiss(composerRef, stickersOpen, closeStickers);
+
+  function toggleStickers() {
+    const opening = !stickersOpen;
+    setStickersOpen(opening);
+    // On phones the panel takes the keyboard's place, so hide the keyboard.
+    if (opening && isMobile) textareaRef.current?.blur();
+  }
+
+  async function handleStickerSelect(stickerId) {
+    setError(null);
+    // The desktop dropdown closes after a pick; the phone panel stays open for more.
+    if (!isMobile) {
+      setStickersOpen(false);
+      textareaRef.current?.focus();
+    }
+    const response = await sendSticker(stickerId);
+    if (!response.ok) setError(response.error);
+  }
 
   const isConnected = connection === 'connected';
   const isEmpty = text.trim().length === 0;
@@ -59,7 +87,7 @@ export function MessageInput() {
   const remaining = MESSAGE_MAX_LENGTH - text.length;
 
   return (
-    <div className="composer">
+    <div className="composer" ref={composerRef}>
       {error && (
         <p className="composer__error" role="alert">
           <CircleAlert size={14} aria-hidden="true" />
@@ -74,12 +102,26 @@ export function MessageInput() {
           submit();
         }}
       >
+        <button
+          type="button"
+          className="composer__icon-button"
+          onClick={toggleStickers}
+          aria-label={stickersOpen ? 'Close stickers' : 'Open stickers'}
+          aria-expanded={stickersOpen}
+          aria-controls={STICKER_PANEL_ID}
+          title="Stickers"
+        >
+          <Sticker size={20} aria-hidden="true" />
+        </button>
+
         <textarea
           ref={textareaRef}
           className="composer__input"
           value={text}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
+          // On phones, typing brings the keyboard back in place of the sticker panel.
+          onFocus={() => isMobile && setStickersOpen(false)}
           onBlur={typing.stop}
           readOnly={sending}
           rows={1}
@@ -112,6 +154,15 @@ export function MessageInput() {
           </button>
         </div>
       </form>
+
+      {stickersOpen && (
+        <StickerPicker
+          id={STICKER_PANEL_ID}
+          stickers={stickers}
+          disabled={!isConnected}
+          onSelect={handleStickerSelect}
+        />
+      )}
 
       <p className="composer__hint">
         <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line

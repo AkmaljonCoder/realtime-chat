@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { stickerUrl } from '../utils/constants.js';
 import { formatFullDate, formatTime } from '../utils/format.js';
 import { Avatar } from './Avatar.jsx';
 
@@ -35,7 +36,13 @@ export const MessageItem = memo(function MessageItem({ message, isOwn, grouped }
             </time>
           </header>
         )}
-        <p className="message__bubble">{message.content}</p>
+        {message.sticker ? (
+          <div className="message__sticker">
+            <img src={stickerUrl(message.sticker.path)} alt="Sticker" decoding="async" draggable="false" />
+          </div>
+        ) : (
+          <p className="message__bubble">{message.content}</p>
+        )}
       </div>
     </article>
   );
