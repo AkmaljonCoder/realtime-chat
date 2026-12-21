@@ -42,3 +42,12 @@ export function formatTypingText(names) {
 export function normalizeName(raw) {
   return raw.replace(/\s+/g, ' ').trim();
 }
+
+/** Seconds as "m:ss" (or "h:mm:ss"). Unknown or invalid durations show as "0:00". */
+export function formatDuration(totalSeconds) {
+  const seconds = Number.isFinite(totalSeconds) && totalSeconds > 0 ? Math.floor(totalSeconds) : 0;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}

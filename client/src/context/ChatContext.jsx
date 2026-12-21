@@ -31,6 +31,7 @@ export function ChatProvider({ children }) {
   const [syncId, setSyncId] = useState(0);
   const [notice, setNotice] = useState(null);
   const [stickerPacks, setStickerPacks] = useState([]);
+  const [musicTracks, setMusicTracks] = useState([]);
 
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
@@ -46,6 +47,7 @@ export function ChatProvider({ children }) {
     setHasMore(data.hasMore);
     setTypingUsers(data.typing);
     setStickerPacks(data.stickerPacks ?? []);
+    setMusicTracks(data.musicTracks ?? []);
     setSyncId((id) => id + 1);
     setAuthState('signedIn');
   }, []);
@@ -283,6 +285,7 @@ export function ChatProvider({ children }) {
       syncId,
       notice,
       stickerPacks,
+      musicTracks,
       register,
       adminLogin,
       adminRequest,
@@ -303,6 +306,7 @@ export function ChatProvider({ children }) {
       syncId,
       notice,
       stickerPacks,
+      musicTracks,
       register,
       adminLogin,
       adminRequest,

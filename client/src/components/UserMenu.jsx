@@ -1,6 +1,7 @@
-import { ChevronDown, LoaderCircle, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronDown, LoaderCircle, LogOut, Music, ShieldCheck } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useChat } from '../context/ChatContext.jsx';
+import { useMusic } from '../context/MusicContext.jsx';
 import { useDismiss } from '../hooks/useDismiss.js';
 import { navigate } from '../hooks/usePath.js';
 import { isAdminRole } from '../utils/constants.js';
@@ -8,6 +9,7 @@ import { Avatar } from './Avatar.jsx';
 
 export function UserMenu() {
   const { currentUser, leaveChat } = useChat();
+  const { tracks, openLibrary } = useMusic();
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const ref = useRef(null);
@@ -46,6 +48,19 @@ export function UserMenu() {
             </div>
           </div>
           <div className="dropdown__divider" />
+          <button
+            type="button"
+            role="menuitem"
+            className="dropdown__item"
+            onClick={() => {
+              setOpen(false);
+              openLibrary();
+            }}
+          >
+            <Music size={16} aria-hidden="true" />
+            <span className="dropdown__item-label">Music</span>
+            {tracks.length > 0 && <span className="dropdown__count">{tracks.length}</span>}
+          </button>
           {isAdminRole(currentUser.role) && (
             <button type="button" role="menuitem" className="dropdown__item" onClick={() => navigate('/admin')}>
               <ShieldCheck size={16} aria-hidden="true" />

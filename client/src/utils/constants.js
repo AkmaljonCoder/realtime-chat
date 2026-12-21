@@ -5,6 +5,9 @@ export const SERVER_URL = (import.meta.env.VITE_SERVER_URL || 'http://localhost:
 /** Full URL of a sticker image from its server path (for example "/stickers/sticker1.jpg"). */
 export const stickerUrl = (path) => `${SERVER_URL}${path}`;
 
+/** Full URL of a music file from its server path (for example "/music/Song.mp3"). */
+export const musicUrl = (path) => `${SERVER_URL}${path}`;
+
 /** Admins and the main admin ("owner") chat with an admin tag. */
 export const isAdminRole = (role) => role === 'admin' || role === 'owner';
 

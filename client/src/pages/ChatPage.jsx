@@ -3,8 +3,11 @@ import { ConnectionBanner } from '../components/ConnectionBanner.jsx';
 import { Header } from '../components/Header.jsx';
 import { MessageInput } from '../components/MessageInput.jsx';
 import { MessageList } from '../components/MessageList.jsx';
+import { MusicLibrary } from '../components/MusicLibrary.jsx';
+import { MusicPlayer } from '../components/MusicPlayer.jsx';
 import { TypingIndicator } from '../components/TypingIndicator.jsx';
 import { UsersSidebar } from '../components/UsersSidebar.jsx';
+import { MusicProvider } from '../context/MusicContext.jsx';
 
 export function ChatPage() {
   const [membersOpen, setMembersOpen] = useState(false);
@@ -21,9 +24,11 @@ export function ChatPage() {
   }, [membersOpen]);
 
   return (
-    <div className="app-shell">
-      <Header onToggleMembers={() => setMembersOpen((open) => !open)} />
-      <div className="app-body">
+    <MusicProvider>
+      <div className="app-shell">
+        <Header onToggleMembers={() => setMembersOpen((open) => !open)} />
+        <MusicPlayer />
+        <div className="app-body">
         <main className="chat-panel">
           <ConnectionBanner />
           <MessageList onReply={setReplyTo} />
@@ -31,7 +36,9 @@ export function ChatPage() {
           <MessageInput replyTo={replyTo} onCancelReply={cancelReply} />
         </main>
         <UsersSidebar open={membersOpen} onClose={() => setMembersOpen(false)} />
+        </div>
       </div>
-    </div>
+      <MusicLibrary />
+    </MusicProvider>
   );
 }

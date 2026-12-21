@@ -2,6 +2,7 @@
 
 import { DISCONNECT_GRACE_MS } from '../config.js';
 import { isAdminName } from '../data/admins.js';
+import { MUSIC_TRACKS } from '../data/music.js';
 import { STICKER_PACKS } from '../data/stickers.js';
 import {
   createUser,
@@ -42,6 +43,7 @@ export function buildSync(user) {
     hasMore,
     typing: listTyping(),
     stickerPacks: STICKER_PACKS,
+    musicTracks: MUSIC_TRACKS,
   };
 }
 
